@@ -3,13 +3,14 @@ import { createCipheriv, createDecipheriv, randomBytes } from 'node:crypto'
 import { createClient } from '@supabase/supabase-js'
 
 export const INTEGRATION_CATALOG = [
+  { key: 'GEMINI_API_KEY', label: 'Google Gemini API key (free tier)', group: 'AI & Content' },
   { key: 'OPENAI_API_KEY', label: 'OpenAI API key', group: 'AI & Content' },
   { key: 'STRIPE_SECRET_KEY', label: 'Stripe secret key', group: 'Payments' },
   { key: 'STRIPE_WEBHOOK_SECRET', label: 'Stripe webhook secret', group: 'Payments' },
   { key: 'AMAZON_ASSOCIATE_TAG', label: 'Amazon Associates tag', group: 'Affiliate Marketing' },
   { key: 'GOOGLE_ADSENSE_CLIENT', label: 'Google AdSense client ID', group: 'Monetization' },
   { key: 'GOOGLE_ANALYTICS_ID', label: 'Google Analytics measurement ID', group: 'Analytics' },
-  { key: 'WEATHER_API_KEY', label: 'Weather data API key', group: 'Data APIs' },
+  { key: 'WEATHER_API_KEY', label: 'Weather API key', group: 'Data APIs' },
 ] as const
 
 export type IntegrationKey = typeof INTEGRATION_CATALOG[number]['key']
@@ -73,7 +74,7 @@ export async function saveIntegration(key: string, value: string) {
 export async function deleteIntegration(key: string) {
   if (!INTEGRATION_CATALOG.some((item) => item.key === key)) throw new Error('Unsupported integration key')
   const { error } = await supabase().from('admin_integrations').delete().eq('key', key)
-  if (error) throw new Error(`Could not delete integration: ${error.message}`)
+  if (error) throw new Error(`Could not remove integration: ${error.message}`)
 }
 
 export async function getIntegrationSecret(key: IntegrationKey) {
