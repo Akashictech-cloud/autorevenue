@@ -31,7 +31,7 @@ const SYSTEM_INSTRUCTIONS = 'You are a careful content writer. Return only a JSO
 
 async function generateWithGemini(apiKey: string, prompt: string, systemInstruction: string, isSocial: boolean): Promise<GeneratedContent> {
   const response = await fetch(
-    'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.7-flash:generateContent',
     {
       method: 'POST',
       headers: { 'x-goog-api-key': apiKey, 'Content-Type': 'application/json' },
@@ -120,7 +120,7 @@ async function generateWithOpenAI(apiKey: string, prompt: string, systemInstruct
   return JSON.parse(rawContent) as GeneratedContent
 }
 
-async function generateWithLlama(apiKey: string, prompt: string, systemInstruction: string, isSocial: boolean): Promise<GeneratedContent> {
+async function generateWithOpenRouterFree(apiKey: string, prompt: string, systemInstruction: string, isSocial: boolean): Promise<GeneratedContent> {
   const response = await fetch('https://openrouter.ai/api/v1/chat/completions', {
     method: 'POST',
     headers: {
@@ -129,7 +129,7 @@ async function generateWithLlama(apiKey: string, prompt: string, systemInstructi
       'X-Title': 'AutoRevenue Hub',
     },
     body: JSON.stringify({
-      model: 'meta-llama/llama-3.3-70b-instruct:free',
+      model: 'openrouter/free',
       temperature: 0.7,
       max_tokens: isSocial ? 500 : 2200,
       response_format: { type: 'json_object' },
@@ -144,15 +144,15 @@ async function generateWithLlama(apiKey: string, prompt: string, systemInstructi
   const result = await response.json()
   if (!response.ok) {
     const message = typeof result?.error?.message === 'string' ? result.error.message : 'OpenRouter request failed'
-    console.error('Llama content generation failed:', response.status, message)
+    console.error('OpenRouter free-model generation failed:', response.status, message)
     throw new Error(response.status === 429
-      ? 'The free Llama model is currently rate-limited or busy.'
-      : `Llama request failed with status ${response.status}.`)
+      ? 'OpenRouter free-model capacity is currently rate-limited or busy.'
+      : `OpenRouter free-model request failed with status ${response.status}.`)
   }
 
   const rawContent = result?.choices?.[0]?.message?.content
   if (typeof rawContent !== 'string' || !rawContent.trim()) {
-    throw new Error('Llama returned an empty response.')
+    throw new Error('OpenRouter free model returned an empty response.')
   }
   return JSON.parse(rawContent) as GeneratedContent
 }
@@ -191,7 +191,7 @@ export async function POST(request: NextRequest) {
 
     if (geminiKey) providers.push({
       name: 'google-gemini',
-      model: 'gemini-3.8-flash',
+      model: 'gemini-3.7-flash',
       run: () => generateWithGemini(geminiKey, prompt, SYSTEM_INSTRUCTIONS, isSocial),
     })
     if (openAiKey) providers.push({
@@ -201,13 +201,13 @@ export async function POST(request: NextRequest) {
     })
     if (llamaKey) providers.push({
       name: 'meta-llama',
-      model: 'meta-llama/llama-3.3-70b-instruct:free',
-      run: () => generateWithLlama(llamaKey, prompt, SYSTEM_INSTRUCTIONS, isSocial),
+      model: 'openrouter/free',
+      run: () => generateWithOpenRouterFree(llamaKey, prompt, SYSTEM_INSTRUCTIONS, isSocial),
     })
 
     if (providers.length === 0) {
       return NextResponse.json({
-        error: 'Add at least one AI provider key in Admin Settings. Gemini, OpenAI, or OpenRouter (Llama) can be used.',
+        error: 'Add at least one AI provider key in Admin Settings. Gemini, OpenAI, or OpenRouter (free model fallback) can be used.',
       }, { status: 503 })
     }
 
@@ -266,7 +266,7 @@ export async function GET() {
   return NextResponse.json({
     message: 'AI content generation API is running',
     authentication: 'Admin session required',
-    preferredProvider: 'Gemini first, then OpenAI, then Meta Llama through OpenRouter. Failed providers are skipped automatically.',
+    preferredProvider: 'Gemini first, then OpenAI, then OpenRouter's free-model router. Failed providers are skipped automatically.',
     endpoints: {
       generate: 'POST /api/content/generate',
       parameters: {
