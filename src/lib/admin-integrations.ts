@@ -5,6 +5,7 @@ import { createClient } from '@supabase/supabase-js'
 export const INTEGRATION_CATALOG = [
   { key: 'GEMINI_API_KEY', label: 'Google Gemini API key (free tier)', group: 'AI & Content' },
   { key: 'OPENAI_API_KEY', label: 'OpenAI API key', group: 'AI & Content' },
+  { key: 'OPENROUTER_API_KEY', label: 'OpenRouter API key (free Llama access)', group: 'AI & Content' },
   { key: 'STRIPE_SECRET_KEY', label: 'Stripe secret key', group: 'Payments' },
   { key: 'STRIPE_WEBHOOK_SECRET', label: 'Stripe webhook secret', group: 'Payments' },
   { key: 'AMAZON_ASSOCIATE_TAG', label: 'Amazon Associates tag', group: 'Affiliate Marketing' },
