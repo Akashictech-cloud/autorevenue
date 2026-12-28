@@ -12,8 +12,8 @@ function calculateSeoScore(title: string, content: string, keywords: string[]) {
   const text = `${title} ${content}`.toLowerCase()
   const matches = keywords.filter((keyword) => text.includes(keyword.toLowerCase())).length
   const keywordScore = keywords.length ? Math.round((matches / keywords.length) * 30) : 15
-  const lengthScore = content.trim().split(/\\s+/).length >= 300 ? 30 : 15
-  const headingScore = /^#{1,3}\\s/m.test(content) ? 20 : 10
+  const lengthScore = content.trim().split(/\s+/).length >= 300 ? 30 : 15
+  const headingScore = /^#{1,3}\s/m.test(content) ? 20 : 10
   const titleScore = title.length >= 30 && title.length <= 70 ? 20 : 10
   return Math.min(100, keywordScore + lengthScore + headingScore + titleScore)
 }
@@ -80,7 +80,7 @@ export async function POST(request: NextRequest) {
           },
           {
             role: 'user',
-            content: `Content type: ${type}\\nTopic: ${topic}\\nKeywords: ${keywords.join(', ') || 'None supplied'}\\nInstructions: ${typeInstructions[type]}\\nReturn JSON with a clear title and the finished content. Use Markdown headings where appropriate.`,
+            content: `Content type: ${type}\nTopic: ${topic}\nKeywords: ${keywords.join(', ') || 'None supplied'}\nInstructions: ${typeInstructions[type]}\nReturn JSON with a clear title and the finished content. Use Markdown headings where appropriate.`,
           },
         ],
       }),
@@ -111,7 +111,7 @@ export async function POST(request: NextRequest) {
       success: true,
       title: generated.title.trim(),
       content: generated.content.trim(),
-      wordCount: generated.content.trim().split(/\\s+/).length,
+      wordCount: generated.content.trim().split(/\s+/).length,
       seoScore: calculateSeoScore(generated.title, generated.content, keywords),
       keywords,
       generatedAt: new Date().toISOString(),
