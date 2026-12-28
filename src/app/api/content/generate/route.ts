@@ -200,7 +200,7 @@ export async function POST(request: NextRequest) {
       run: () => generateWithOpenAI(openAiKey, prompt, SYSTEM_INSTRUCTIONS, isSocial),
     })
     if (llamaKey) providers.push({
-      name: 'meta-llama',
+      name: 'openrouter-free',
       model: 'openrouter/free',
       run: () => generateWithOpenRouterFree(llamaKey, prompt, SYSTEM_INSTRUCTIONS, isSocial),
     })
