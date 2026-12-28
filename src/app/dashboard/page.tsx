@@ -139,6 +139,7 @@ export default function Dashboard() {
             title="Generate Content"
             description="Create new blog posts and articles"
             action="Generate Now"
+            href="/dashboard/content-generator"
             color="from-blue-500 to-cyan-500"
           />
           <QuickActionCard
@@ -210,16 +211,17 @@ interface QuickActionCardProps {
   description: string
   action: string
   color: string
+  href?: string
 }
 
-function QuickActionCard({ title, description, action, color }: QuickActionCardProps) {
+function QuickActionCard({ title, description, action, color, href }: QuickActionCardProps) {
   return (
     <div className="rounded-2xl bg-white/5 p-6 ring-1 ring-white/20 backdrop-blur-sm">
       <h4 className="text-lg font-semibold text-white mb-2">{title}</h4>
       <p className="text-purple-200 text-sm mb-4">{description}</p>
-      <button className={`w-full py-2 px-4 bg-gradient-to-r ${color} text-white font-medium rounded-lg hover:opacity-90 transition-opacity`}>
+      <a href={href || "#"} className={`block w-full py-2 px-4 bg-gradient-to-r ${color} text-center text-white font-medium rounded-lg hover:opacity-90 transition-opacity`}>
         {action}
-      </button>
+      </a>
     </div>
   )
 }
